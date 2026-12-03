@@ -1,0 +1,9 @@
+<section class="toast-stack" aria-label="Notifications" aria-live="polite" aria-relevant="additions">
+  @for (toast of messages(); track toast.id) {
+    <article class="toast-message" [class]="'toast-message toast-' + toast.type" role="status">
+      <span class="toast-icon" aria-hidden="true">{{ iconFor(toast) }}</span>
+      <span class="toast-copy">{{ toast.message }}</span>
+      <button type="button" aria-label="Dismiss notification" (click)="toastService.dismiss(toast.id)">×</button>
+    </article>
+  }
+</section>

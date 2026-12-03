@@ -1,0 +1,24 @@
+<div class="project-grid">
+  @for (project of projects; track project.id) {
+    <article class="project-card">
+      <div class="project-card-heading">
+        <svg class="project-card-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 2.5 14.5z"/><path d="M2.5 8h15"/></svg>
+        <h2>{{ project.name }}</h2><span class="project-status">{{ project.status }}</span>
+      </div>
+      <p>{{ project.description || 'No description added.' }}</p>
+      <small class="project-manager">Manager: {{ project.managerName }}</small>
+      <div class="project-progress"><span>{{ project.completedTaskCount }} of {{ project.taskCount }} tasks complete</span><progress [value]="project.completedTaskCount" [max]="project.taskCount || 1"></progress></div>
+      <div class="project-actions"><button type="button" (click)="edit.emit(project)" [disabled]="!canManage">Edit</button><button type="button" (click)="openTeam.emit(project)">Team</button><button type="button" (click)="archive.emit(project)" [disabled]="!canManage">Archive</button></div>
+    </article>
+  }
+</div>
+@if (!projects.length) { <div class="empty-state">Create a project to start organizing work.</div> }
+@if (pageData && pageData.totalPages > 1) {
+  <footer class="board-footer project-pagination">
+    <span>Showing page {{ pageData.page }} of {{ pageData.totalPages }} · {{ pageData.totalCount }} projects</span>
+    <div class="pagination">
+      <button type="button" (click)="pageChange.emit(pageData.page - 1)" [disabled]="pageData.page <= 1">Previous</button>
+      <button type="button" (click)="pageChange.emit(pageData.page + 1)" [disabled]="pageData.page >= pageData.totalPages">Next</button>
+    </div>
+  </footer>
+}

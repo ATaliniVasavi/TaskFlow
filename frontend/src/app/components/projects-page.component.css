@@ -1,0 +1,112 @@
+:host { display: block; }
+
+:host .project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-items: stretch;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+:host .project-card {
+  display: flex;
+  min-width: 0;
+  min-height: 250px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 14px;
+}
+
+:host .project-card-heading {
+  min-height: 30px;
+  gap: 10px;
+}
+
+:host .project-card-heading h2 {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+:host .project-status {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #edf7f1;
+  color: #31734f;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+:host .project-card p {
+  display: -webkit-box;
+  min-height: 3em;
+  margin: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+:host .project-manager {
+  line-height: 1.4;
+}
+
+:host .project-progress {
+  gap: 9px;
+  margin-top: auto;
+}
+
+:host .project-progress progress {
+  display: block;
+  height: 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: #e9eaf0;
+}
+
+:host .project-progress progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: #e9eaf0;
+}
+
+:host .project-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: #7862e8;
+}
+
+:host .project-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: #7862e8;
+}
+
+:host .project-actions {
+  gap: 8px;
+  margin-top: 0;
+}
+
+:host .project-actions button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+}
+
+:host-context(html[data-theme='dark']) .project-status {
+  background: #234434;
+  color: #b9f0cf;
+}
+
+:host-context(html[data-theme='dark']) .project-progress progress,
+:host-context(html[data-theme='dark']) .project-progress progress::-webkit-progress-bar {
+  background: #3a4050;
+}
+
+@media (max-width: 650px) {
+  :host .project-grid { gap: 14px; margin-top: 16px; }
+  :host .project-card { min-height: 0; padding: 17px; }
+}

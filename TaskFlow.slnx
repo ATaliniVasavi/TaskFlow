@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/frontend/">
+    <File Path="frontend/angular.json" />
+    <File Path="frontend/package.json" />
+    <File Path="frontend/package-lock.json" />
+    <File Path="frontend/src/index.html" />
+    <File Path="frontend/src/main.ts" />
+    <File Path="frontend/src/styles.css" />
+    <File Path="frontend/src/app/app.component.ts" />
+  </Folder>
+  <Project Path="TaskFlow.API/TaskFlow.API.csproj" />
+  <Project Path="TaskFlow.Application/TaskFlow.Application.csproj" />
+  <Project Path="TaskFlow.Business/TaskFlow.Business.csproj" />
+  <Project Path="TaskFlow.CoreModels/TaskFlow.CoreModels.csproj" />
+  <Project Path="TaskFlow.DataAccess/TaskFlow.DataAccess.csproj" />
+  <Project Path="TaskFlow.Tests/TaskFlow.Tests.csproj" />
+</Solution>

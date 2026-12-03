@@ -1,0 +1,11 @@
+@TaskFlow_HostAddress = http://localhost:5027
+
+GET {{TaskFlow_HostAddress}}/health
+Accept: application/json
+
+###
+
+GET {{TaskFlow_HostAddress}}/api/v1/tasks
+Accept: application/json
+
+###

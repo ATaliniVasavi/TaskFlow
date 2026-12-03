@@ -1,0 +1,32 @@
+@if (isAdmin) {
+  <section class="manager-access">
+    <div><b>Project manager access</b><small>Grant manager access to a registered member account. They need to sign in again for the new role to take effect.</small></div>
+    @for (candidate of candidates; track candidate.id) {
+      <div class="manager-candidate"><span>{{ candidate.displayName }} · {{ candidate.email }}</span>
+        @if (candidate.isProjectManager) { <small>Project manager</small> }
+        @else { <button type="button" (click)="grantManager.emit(candidate)">Grant manager role</button> }
+      </div>
+    }
+  </section>
+}
+<p class="subtitle">Add existing member or viewer accounts to this project. Members can be assigned tasks from the task form.</p>
+<div class="board-toolbar">
+  <select aria-label="Select project" [ngModel]="selectedProjectId" (ngModelChange)="selectedProjectIdChange.emit($event)">
+    <option [ngValue]="''">Choose a project</option>
+    @for (project of projects; track project.id) { <option [ngValue]="project.id">{{ project.name }}</option> }
+  </select>
+  @if (canManage && selectedProjectId) {
+    <form class="inline-form" (ngSubmit)="submitMember()">
+      <input name="memberEmail" type="email" placeholder="Member account email" [(ngModel)]="memberEmail" required>
+      <button class="primary-button" type="submit">Add member</button>
+    </form>
+  }
+</div>
+<div class="member-list">
+  @for (member of members; track member.userId) {
+    <div class="member-row"><div class="avatar avatar-me">{{ initials(member.displayName) }}</div>
+      <div><b>{{ member.displayName }}</b><small>{{ member.email }}</small></div>
+      <button type="button" [disabled]="!canManage || isProjectManagerMember(member)" (click)="remove(member)">Remove</button>
+    </div>
+  }
+</div>

@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/coverage/
+**/.angular/
+.pnpm-store/
+.env
+*.user
+/.vs/
+/artifacts/
+/docker-compose.yml
+/TaskFlow.API/appsettings.Development.json

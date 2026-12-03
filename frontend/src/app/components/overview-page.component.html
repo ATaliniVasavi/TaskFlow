@@ -1,0 +1,6 @@
+<div class="summary-grid">
+  <article class="summary-card"><div class="summary-top"><span>Due today</span><span class="summary-icon lilac">◷</span></div><strong>{{ summary?.dueToday ?? 0 }}</strong><small>Tasks due today</small></article>
+  <article class="summary-card"><div class="summary-top"><span>In progress</span><span class="summary-icon blue">↗</span></div><strong>{{ summary?.inProgress ?? 0 }}</strong><small>Across your visible projects</small></article>
+  <article class="summary-card"><div class="summary-top"><span>Completed this week</span><span class="summary-icon mint">✓</span></div><strong>{{ summary?.completedThisWeek ?? 0 }}</strong><small>Saved completion activity</small></article>
+  <article class="summary-card"><div class="summary-top"><span>Overdue</span><span class="summary-icon lilac">!</span></div><strong>{{ summary?.overdue ?? 0 }}</strong><small>Tasks past their due date</small></article>
+</div>

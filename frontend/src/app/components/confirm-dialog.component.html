@@ -1,0 +1,11 @@
+<section class="task-dialog confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+      <header class="task-dialog-heading">
+        <div><p class="eyebrow">PLEASE CONFIRM</p><h2 id="confirm-dialog-title">{{ data.title }}</h2></div>
+        <button type="button" class="dialog-close" aria-label="Close" (click)="ref.close(false)">×</button>
+      </header>
+      <p class="confirm-dialog-message">{{ data.message }}</p>
+      <footer class="task-dialog-actions">
+        <button type="button" class="cancel-button" (click)="ref.close(false)">Cancel</button>
+        <button type="button" class="confirm-delete-button" (click)="ref.close(true)">{{ data.confirmLabel ?? 'Delete' }}</button>
+      </footer>
+    </section>

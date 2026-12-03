@@ -1,0 +1,18 @@
+<div class="calendar-list">
+  @for (task of sortedTasks; track task.id) {
+    <article class="calendar-row">
+      <time>{{ task.dueDate || 'No due date' }}</time><span [class]="'status-dot ' + statusTone(task.status)"></span>
+      <div><b>{{ task.title }}</b><small>{{ task.projectName }} · {{ task.status }}</small></div>
+      @if (canEditTask(task)) { <button type="button" (click)="editTask.emit(task)">Edit</button> }
+    </article>
+  }
+  @if (!tasks.length) { <div class="empty-state">No tasks to show on this page.</div> }
+</div>
+<footer class="board-footer">
+  <span>Showing {{ tasks.length }} of {{ pageData?.totalCount ?? 0 }} tasks</span>
+  <div class="pagination">
+    <button type="button" (click)="changePage.emit(-1)" [disabled]="page <= 1">Previous</button>
+    <span>Page {{ pageData?.page ?? page }} of {{ pageData?.totalPages || 1 }}</span>
+    <button type="button" (click)="changePage.emit(1)" [disabled]="page >= (pageData?.totalPages || 1)">Next</button>
+  </div>
+</footer>

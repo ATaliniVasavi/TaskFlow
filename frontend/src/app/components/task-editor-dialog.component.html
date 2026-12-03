@@ -1,0 +1,20 @@
+<section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="task-dialog-title">
+      <header class="task-dialog-heading"><div><p class="eyebrow">{{ data.task ? 'TASK DETAILS' : 'NEW TASK' }}</p><h2 id="task-dialog-title">{{ data.task ? 'Edit task' : 'Add a task' }}</h2></div><button type="button" class="dialog-close" aria-label="Close" (click)="ref.close()">×</button></header>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label>Task title<input formControlName="title" maxlength="240" placeholder="What needs to get done?"></label>
+        @if(form.controls.title.touched && form.controls.title.invalid){<small class="form-error">Enter a task title (up to 240 characters).</small>}
+        <label>Project<select formControlName="projectId" (change)="loadMembers(form.controls.projectId.value)"><option [ngValue]="''">Choose a project</option>@for (project of data.projects; track project.id) {<option [ngValue]="project.id">{{ project.name }}</option>}</select></label>
+        <label>Description <span class="optional">Optional</span><textarea formControlName="description" rows="3" maxlength="8000" placeholder="Add useful details"></textarea></label>
+        <div class="task-dialog-fields">
+          <label>Priority<select formControlName="priority">@for (priority of priorities; track priority) {<option [value]="priority">{{ priority }}</option>}</select></label>
+          <label>Due date<input formControlName="dueDate" type="date"></label>
+        </div>
+        @if (canManageSelection) {
+          <div class="task-dialog-fields">
+            <label>Assign to<select formControlName="assigneeId"><option [ngValue]="''">Unassigned</option>@for(member of members(); track member.userId) {@if(member.canBeAssigned){<option [ngValue]="member.userId">{{member.displayName}}</option>}}</select></label>
+            <label>Status<select formControlName="status">@for(status of statuses; track status.value){<option [value]="status.value">{{status.label}}</option>}</select></label>
+          </div>
+        } @else { <p class="task-dialog-hint">Your task will be created as unassigned and To do. A project manager can assign it.</p> }
+        <footer class="task-dialog-actions"><button type="button" class="cancel-button" (click)="ref.close()">Cancel</button><button class="primary-button" type="submit" [disabled]="form.invalid">{{ data.task ? 'Save changes' : 'Create task' }}</button></footer>
+      </form>
+    </section>

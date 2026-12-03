@@ -1,0 +1,19 @@
+<section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="remove-member-title">
+  <header class="task-dialog-heading">
+    <div><p class="eyebrow">TEAM MEMBERS</p><h2 id="remove-member-title">Remove {{ data.member.displayName }}?</h2></div>
+    <button type="button" class="dialog-close" aria-label="Close" (click)="ref.close()">×</button>
+  </header>
+  <p class="reassign-dialog-copy">Choose where to move all their tasks in this project. You can also leave those tasks unassigned.</p>
+  <label class="reassign-field">Assign their tasks to
+    <select name="replacementAssigneeId" [(ngModel)]="replacementAssigneeId">
+      <option [ngValue]="null">Leave unassigned</option>
+      @for (member of data.replacementMembers; track member.userId) {
+        <option [ngValue]="member.userId">{{ member.displayName }}</option>
+      }
+    </select>
+  </label>
+  <footer class="task-dialog-actions">
+    <button type="button" class="cancel-button" (click)="ref.close()">Cancel</button>
+    <button type="button" class="confirm-delete-button" (click)="submit()">Reassign and remove</button>
+  </footer>
+</section>

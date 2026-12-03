@@ -1,0 +1,19 @@
+<section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title">
+      <header class="task-dialog-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h2 id="profile-dialog-title">Profile settings</h2></div><button type="button" class="dialog-close" aria-label="Close" (click)="ref.close()">×</button></header>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label>Email<input type="email" [value]="data.email" disabled></label>
+        <label>Display name<input formControlName="displayName" maxlength="160" autocomplete="name"></label>
+        @if (form.controls.displayName.touched && form.controls.displayName.invalid) { <small class="form-error">Enter a display name with at least 2 characters.</small> }
+        <label class="profile-password-toggle"><input type="checkbox" [checked]="changePassword()" (change)="changePassword.set($any($event.target).checked)"> Change password</label>
+        @if (changePassword()) {
+          <div class="profile-password-fields">
+            <label>Current password<input formControlName="currentPassword" type="password" autocomplete="current-password"></label>
+            <label>New password<input formControlName="newPassword" type="password" autocomplete="new-password"></label>
+            <label>Confirm new password<input formControlName="confirmPassword" type="password" autocomplete="new-password"></label>
+            <small class="profile-password-hint">Use at least 8 characters with uppercase, lowercase, and a number.</small>
+          </div>
+        }
+        @if (error()) { <small class="form-error">{{ error() }}</small> }
+        <footer class="task-dialog-actions"><button type="button" class="cancel-button" (click)="ref.close()">Cancel</button><button class="primary-button" type="submit" [disabled]="form.invalid">Save changes</button></footer>
+      </form>
+    </section>

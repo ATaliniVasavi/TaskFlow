@@ -1,0 +1,7 @@
+:host { display: block; }
+.reassign-dialog-copy { margin: 0 0 18px; color: #656a79; font-size: 13px; line-height: 1.5; }
+.reassign-field { display: grid; gap: 7px; color: #414657; font-size: 12px; font-weight: 650; }
+.reassign-field select { width: 100%; border: 1px solid #dfe2eb; border-radius: 9px; padding: 10px 11px; background: #fff; color: #252938; font: inherit; font-size: 13px; }
+:host-context(html[data-theme='dark']) .reassign-dialog-copy { color: #e3e5ed; }
+:host-context(html[data-theme='dark']) .reassign-field { color: #fff; }
+:host-context(html[data-theme='dark']) .reassign-field select { background: #171b27; color: #fff; border-color: #474e63; color-scheme: dark; }

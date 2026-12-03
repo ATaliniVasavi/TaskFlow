@@ -1,0 +1,58 @@
+<div class="board-toolbar">
+  <div class="view-tabs">
+    <button class="view-tab" [class.selected]="viewMode === viewModes.List" (click)="viewModeChange.emit(viewModes.List)">☰ List</button>
+    <button class="view-tab" [class.selected]="viewMode === viewModes.Board" (click)="viewModeChange.emit(viewModes.Board)">▦ Board</button>
+  </div>
+  <div class="board-filters">
+    <select aria-label="Filter by project" [ngModel]="selectedProjectId" (ngModelChange)="projectChange.emit($event)"><option [ngValue]="''">All projects</option>@for (project of projects; track project.id) { <option [ngValue]="project.id">{{ project.name }}</option> }</select>
+    <select aria-label="Filter by assignee" [ngModel]="assigneeId" (ngModelChange)="assigneeChange.emit($event)"><option [ngValue]="''">All assignees</option>@for (member of assignees; track member.userId) {@if (member.canBeAssigned) { <option [ngValue]="member.userId">{{ member.displayName }}</option> }}</select>
+    <select aria-label="Filter by status" [ngModel]="status" (ngModelChange)="statusChange.emit($event)"><option value="">All statuses</option>@for (item of statuses; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select>
+    <select aria-label="Filter by priority" [ngModel]="priority" (ngModelChange)="priorityChange.emit($event)"><option value="">All priorities</option>@for (item of priorities; track item) { <option [value]="item">{{ item }}</option> }</select>
+    <select aria-label="Sort tasks" [ngModel]="sort" (ngModelChange)="sortChange.emit($event)">
+      <option [value]="sortValues.DueDate">Due date ↑</option><option [value]="sortValues.DueDateDescending">Due date ↓</option><option [value]="sortValues.Title">Title A-Z</option><option [value]="sortValues.Priority">Priority</option><option [value]="sortValues.Newest">Recently created</option>
+    </select>
+  </div>
+</div>
+
+@if (viewMode === viewModes.Board) {
+  <div class="board" cdkDropListGroup>
+    @for (column of columns; track column.status) {
+      <section class="board-column">
+        <div class="column-heading"><span [class]="'status-dot ' + column.tone"></span><h2>{{ column.label }}</h2><span class="column-count">{{ tasksFor(column.status).length }}</span></div>
+        <div class="task-list" cdkDropList [cdkDropListData]="tasksFor(column.status)" (cdkDropListDropped)="drop($event, column.status)">
+          @for (task of tasksFor(column.status); track task.id) {
+            <article class="task-card" cdkDrag [cdkDragDisabled]="!canWrite || (!canManageTask(task) && task.assigneeId !== currentUserId)">
+              <div class="task-card-top"><span class="project-tag violet">{{ task.projectName }}</span>
+                @if (canManageTask(task) || canDeleteTask(task)) {
+                  <div class="task-menu-container"><button class="card-more" type="button" aria-label="Task actions" [attr.aria-expanded]="openTaskMenuId === task.id" (click)="toggleMenu(task.id, $event)">···</button>
+                    @if (openTaskMenuId === task.id) { <div class="task-action-menu" (click)="$event.stopPropagation()">
+                      @if (canManageTask(task)) { <button type="button" (click)="editTask.emit(task)">Edit</button> }
+                      @if (canDeleteTask(task)) { <button type="button" class="danger-action" (click)="deleteTask.emit(task)">Delete</button> }
+                    </div> }
+                  </div>
+                }
+              </div>
+              <h3>{{ task.title }}</h3>
+              <div class="task-meta"><span [class]="'priority priority-' + task.priority.toLowerCase()"><i></i>{{ task.priority }}</span><span class="due-date">◷ {{ task.dueDate || 'No date' }}</span></div>
+              <div class="task-card-footer"><span class="assignee-name">{{ task.assigneeName || 'Unassigned' }}</span></div>
+            </article>
+          }
+          @if (!tasksFor(column.status).length) { <div class="empty-column">No tasks here</div> }
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <div class="task-table">
+    @for (task of tasks; track task.id) {
+      <div class="task-table-row"><span [class]="'status-dot ' + statusTone(task.status)"></span><b>{{ task.title }}</b><span>{{ task.projectName }}</span><span>{{ task.status }}</span><span>{{ task.priority }}</span><span>{{ task.dueDate || '—' }}</span>
+        @if (canManageTask(task)) { <button type="button" (click)="editTask.emit(task)">Edit</button> }
+        @if (canDeleteTask(task)) { <button type="button" (click)="deleteTask.emit(task)">Delete</button> }
+      </div>
+    }
+    @if (!tasks.length) { <div class="empty-state">No tasks match these filters.</div> }
+  </div>
+}
+<footer class="board-footer"><span>Showing {{ tasks.length }} of {{ pageData?.totalCount ?? 0 }} tasks</span><div class="pagination">
+  <button type="button" (click)="changePage.emit(-1)" [disabled]="page <= 1">Previous</button><span>Page {{ pageData?.page ?? page }} of {{ pageData?.totalPages || 1 }}</span><button type="button" (click)="changePage.emit(1)" [disabled]="page >= (pageData?.totalPages || 1)">Next</button>
+</div></footer>

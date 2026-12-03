@@ -1,0 +1,17 @@
+<section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="project-dialog-title">
+      <header class="task-dialog-heading"><div><p class="eyebrow">PROJECT DETAILS</p><h2 id="project-dialog-title">{{ data.project ? 'Edit project' : 'Add a project' }}</h2></div><button type="button" class="dialog-close" aria-label="Close" (click)="ref.close()">×</button></header>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label>Project name<input formControlName="name" maxlength="200" placeholder="Give your project a name"></label>
+        @if (form.controls.name.touched && form.controls.name.invalid) { <small class="form-error">Enter a project name (up to 200 characters).</small> }
+        <label>Description <span class="optional">Optional</span><textarea formControlName="description" rows="3" maxlength="4000" placeholder="What is this project about?"></textarea></label>
+        <div class="task-dialog-fields">
+          <label>Status<select formControlName="status">@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select></label>
+          <label>Deadline <span class="optional">Optional</span><input formControlName="deadline" type="date"></label>
+        </div>
+        @if (data.isAdmin) {
+          <label>Project manager<select formControlName="managerId"><option [ngValue]="''">Choose a manager</option>@for (manager of data.managers; track manager.id) { <option [ngValue]="manager.id">{{ manager.displayName }} · {{ manager.email }}</option> }</select></label>
+          @if (!data.managers.length) { <small class="muted">No project managers yet. Grant manager access from the Team page first.</small> }
+        }
+        <footer class="task-dialog-actions"><button type="button" class="cancel-button" (click)="ref.close()">Cancel</button><button class="primary-button" type="submit" [disabled]="form.invalid">{{ data.project ? 'Save changes' : 'Create project' }}</button></footer>
+      </form>
+    </section>

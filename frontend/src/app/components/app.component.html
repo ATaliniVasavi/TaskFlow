@@ -1,0 +1,58 @@
+@if (!auth.isReady()) { <div class="loading-state">Restoring your session…</div> } @else if (!auth.currentUser()) { <tf-auth /> } @else {
+      <div class="app-shell">
+        <aside class="sidebar">
+          <a class="brand" href="#"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5.5h11l5 5V26a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 8 26z"/><path d="M19 5.5v5h5M12 16h8M12 20h5"/><path d="m18 23 2 2 4-4"/></svg></span><span>taskflow<span class="brand-dot">.</span></span></a>
+          <div class="workspace-label">WORKSPACE</div><div class="workspace-switch"><span class="workspace-icon">T</span><span class="workspace-copy"><b>TaskFlow</b><small>Personal workspace</small></span></div>
+          <nav class="main-nav" aria-label="Main navigation">
+            <button class="nav-item" [class.active]="view() === WorkspacePage.Overview" (click)="setView(WorkspacePage.Overview)"><span>⌂</span> Overview</button>
+            <button class="nav-item" [class.active]="view() === WorkspacePage.Tasks || view() === WorkspacePage.Board" (click)="setView(WorkspacePage.Board)"><span>▦</span> My tasks <i>{{ pageData()?.totalCount ?? 0 }}</i></button>
+            <button class="nav-item" [class.active]="view() === WorkspacePage.Projects" (click)="setView(WorkspacePage.Projects)"><span>▤</span> Projects</button>
+            <button class="nav-item" [class.active]="view() === WorkspacePage.Calendar" (click)="setView(WorkspacePage.Calendar)"><span>◷</span> Calendar</button>
+            <button class="nav-item" [class.active]="view() === WorkspacePage.Team" (click)="setView(WorkspacePage.Team)"><span>♧</span> Team</button>
+          </nav>
+          <div class="project-heading"><span>YOUR PROJECTS</span>@if(canManage){<button aria-label="Add project" title="Add project" (click)="openProjectForm()">＋</button>}</div>
+          @for (project of projects(); track project.id) { <button class="project-link" (click)="chooseProject(project.id)"><svg class="project-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 2.5 14.5z"/><path d="M2.5 8h15"/></svg><span class="project-link-name">{{ project.name }}</span><small>{{ project.taskCount }}</small></button> }
+          @if (projects().length === 0) { <small class="muted">No projects yet</small> }
+          <div class="sidebar-spacer"></div>
+          <div class="profile"><button type="button" class="avatar avatar-me profile-avatar-button" aria-label="Open profile settings" (click)="openProfileSettings()">{{ initials }}</button><div><b>{{ auth.currentUser()?.displayName }}</b><small>{{ auth.primaryRole() }}</small></div><button class="sign-out" (click)="auth.logout()">↪</button></div>
+        </aside>
+        <main class="main-content">
+          <header class="topbar"><div class="breadcrumbs"><button class="breadcrumb-link" (click)="setView(WorkspacePage.Overview)">Workspace</button>@if(view()===WorkspacePage.Team){<span>/</span><button class="breadcrumb-link" (click)="setView(WorkspacePage.Projects)">Projects</button>}<span>/</span><span aria-current="page">{{ pageTitle }}</span></div><div class="top-actions">
+            <button class="theme-toggle" type="button" (click)="theme.toggle()">{{ theme.theme() === 'dark' ? '☀ Light' : '☾ Dark' }}</button>
+            <label class="search-box"><span>⌕</span><input placeholder="Search tasks" [ngModel]="search()" (ngModelChange)="setSearch($event)"></label>
+            <button class="icon-button notification notification-trigger" aria-label="Notifications" title="Notifications" (click)="toggleNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>@if(unreadCount()) { <i></i> }</button>
+            <button type="button" class="avatar avatar-me top-avatar" aria-label="Open profile settings" title="Profile settings" (click)="openProfileSettings()">{{ initials }}</button><button class="top-sign-out" (click)="auth.logout()">Sign out</button>
+          </div></header>
+          @if (notificationsOpen()) { <section class="notification-panel"><div class="panel-heading"><b>Notifications</b><button (click)="markAllRead()">Mark all read</button></div>
+            @for (note of notifications(); track note.id) { <button class="notification-row" [class.unread]="!note.readAt" (click)="markRead(note); closeNotifications()"><b>{{ notificationTitle(note) }}</b><small>{{ note.createdAt | date:'medium' }}</small></button> }
+            @if (!notifications().length) { <p class="muted">You're all caught up.</p> }</section> }
+          <section class="page-wrap">
+            <div class="page-title-row"><div><div class="eyebrow">{{ todayLabel }}</div><h1>{{ pageTitle }} <span class="task-count">{{ pageData()?.totalCount ?? 0 }}</span></h1><p class="subtitle">Your projects and tasks, saved to your workspace.</p></div>
+              @if (view() === WorkspacePage.Projects && canManage) { <button class="primary-button" (click)="openProjectForm()">＋ Add project</button> }
+              @if ((view() === WorkspacePage.Board || view() === WorkspacePage.Tasks || view() === WorkspacePage.Overview || view() === WorkspacePage.Calendar) && canCreateTask) { <button class="primary-button" (click)="openTaskForm()">＋ Add task</button> }
+            </div>
+            @if (loading()) { <div class="loading-state">Loading your saved workspace…</div> }
+            @if (view() === WorkspacePage.Overview || view() === WorkspacePage.Board || view() === WorkspacePage.Tasks) { <tf-overview-page [summary]="summary()"></tf-overview-page> }
+            @if (view() === WorkspacePage.Projects) { <tf-projects-page [projects]="projectPageData()?.items ?? []" [canManage]="canManage" [pageData]="projectPageData()" (pageChange)="changeProjectPage($event)" (edit)="editProject($event)" (openTeam)="selectTeamProject($event)" (archive)="archiveProject($event)"></tf-projects-page> }
+
+            @if (view() === WorkspacePage.Team) { <tf-team-page [isAdmin]="isAdmin" [canManage]="canManage" [projects]="projects()" [candidates]="managerCandidates()" [members]="members()" [selectedProjectId]="teamProjectId()" (selectedProjectIdChange)="loadMembers($event)" (addMember)="addTeamMember($event)" (removeMember)="removeTeamMember($event)" (grantManager)="grantManagerRole($event)"></tf-team-page> }
+
+            @if (view() === WorkspacePage.Calendar) { <tf-calendar-page [tasks]="tasks()" [pageData]="pageData()" [page]="page()" [canEditTask]="canEditTaskOnPage" (editTask)="editTask($event)" (changePage)="changePage($event)"></tf-calendar-page> }
+
+            @if (view() === WorkspacePage.Board || view() === WorkspacePage.Tasks || view() === WorkspacePage.Overview) {
+              <tf-tasks-page
+                [projects]="projects()" [assignees]="filterAssignees()" [tasks]="tasks()" [pageData]="pageData()" [page]="page()"
+                [viewMode]="viewMode()" [selectedProjectId]="selectedProjectId()" [assigneeId]="assigneeFilter()" [status]="statusFilter()"
+                [priority]="priorityFilter()" [sort]="sort()" [canWrite]="canWrite" [currentUserId]="auth.currentUser()?.userId"
+                [openTaskMenuId]="openTaskMenuId()" [canManageTask]="canManageTaskOnPage" [canDeleteTask]="canDeleteTaskOnPage"
+                (viewModeChange)="viewMode.set($event)" (projectChange)="applyProjectFilter($event)" (assigneeChange)="changeAssigneeFilter($event)"
+                (statusChange)="changeStatusFilter($event)" (priorityChange)="changePriorityFilter($event)" (sortChange)="changeSort($event)"
+                (taskDrop)="drop($event.event, $event.status)" (taskMenuToggle)="toggleTaskMenu($event.taskId, $event.event)"
+                (editTask)="editTask($event)" (deleteTask)="deleteTask($event)" (changePage)="changePage($event)">
+              </tf-tasks-page>
+            }
+          </section>
+        </main>
+      </div>
+    }
+    <tf-toast-container></tf-toast-container>

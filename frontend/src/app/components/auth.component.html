@@ -1,0 +1,74 @@
+<main class="auth-page" [class.reset-mode]="resetStep() !== null">
+      <aside class="auth-showcase" aria-label="About TaskFlow">
+        <a class="auth-showcase-brand" aria-label="TaskFlow home"><span class="brand-mark">T</span><span>taskflow<span class="brand-dot">.</span></span></a>
+        <div class="auth-showcase-content">
+          <span class="auth-showcase-eyebrow">PROJECTS, PEOPLE, PROGRESS</span>
+          <h2>Make great work<br>move forward.</h2>
+          <p>Bring your projects and team into one clear, focused workspace.</p>
+          <div class="auth-feature-list">
+            <div class="auth-feature"><span class="auth-feature-icon">✓</span><span><b>Work with clarity</b><small>Keep goals, owners, and next steps together.</small></span></div>
+            <div class="auth-feature"><span class="auth-feature-icon">✓</span><span><b>Stay in sync</b><small>See task changes and team updates as they happen.</small></span></div>
+            <div class="auth-feature"><span class="auth-feature-icon">✓</span><span><b>Keep progress visible</b><small>Track work from the first task to completion.</small></span></div>
+          </div>
+        </div>
+        <div class="auth-showcase-footer"><span class="showcase-footer-mark">T</span><span>One workspace for work that matters.</span></div>
+      </aside>
+      <section class="auth-card">
+        <div class="auth-brand-row">
+          <button class="theme-toggle" type="button" (click)="theme.toggle()" [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">{{ theme.theme() === 'dark' ? '☀ Light' : '☾ Dark' }}</button>
+        </div>
+        <div class="auth-heading">
+          <span class="auth-eyebrow">YOUR WORKSPACE, IN SYNC</span>
+          <h1>{{ heading }}</h1>
+          <p>{{ subtitle }}</p>
+        </div>
+
+        @if (resetStep() !== null) {
+          <div class="reset-progress" aria-label="Password reset progress">
+            <span [class.complete]="resetStep() === 'otp' || resetStep() === 'password'">1</span><i [class.complete]="resetStep() === 'otp' || resetStep() === 'password'"></i>
+            <span [class.complete]="resetStep() === 'password'">2</span><i [class.complete]="resetStep() === 'password'"></i><span>3</span>
+          </div>
+        } @else {
+          <div class="auth-tabs"><button [class.selected]="!isRegister()" (click)="setMode(false)">Sign in</button><button [class.selected]="isRegister()" (click)="setMode(true)">Create account</button></div>
+        }
+
+        @if (resetStep() === 'email') {
+          <form class="auth-form" (ngSubmit)="requestReset()">
+            <label>Email address<input name="email" [(ngModel)]="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+            <button class="auth-submit" type="submit" [disabled]="busy()">{{ busy() ? 'Generating code…' : 'Continue' }} <span>→</span></button>
+            <button class="auth-back" type="button" (click)="leaveReset()">← Back to sign in</button>
+          </form>
+        } @else if (resetStep() === 'otp') {
+          <form class="auth-form" (ngSubmit)="verifyOtp()">
+            <p class="step-context">Enter the six-digit code for <b>{{ email }}</b>.</p>
+            <label>Verification code<input name="otp" [(ngModel)]="otp" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></label>
+            <button class="auth-submit" type="submit" [disabled]="busy()">{{ busy() ? 'Checking code…' : 'Verify code' }} <span>→</span></button>
+            <button class="auth-back" type="button" (click)="setResetStep('email')">← Change email or request another code</button>
+          </form>
+        } @else if (resetStep() === 'password') {
+          <form class="auth-form" (ngSubmit)="completeReset()">
+            <label>New password<input name="newPassword" [(ngModel)]="newPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></label>
+            <label>Confirm new password<input name="confirmPassword" [(ngModel)]="confirmPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter it again"></label>
+            <small class="form-hint">Use an uppercase letter, a lowercase letter, and a number.</small>
+            <button class="auth-submit" type="submit" [disabled]="busy()">{{ busy() ? 'Updating password…' : 'Update password' }} <span>→</span></button>
+            <button class="auth-back" type="button" (click)="setResetStep('otp')">← Back to code</button>
+          </form>
+        } @else if (isRegister()) {
+          <form class="auth-form" (ngSubmit)="submit()">
+            <label>Full name<input name="displayName" [(ngModel)]="displayName" autocomplete="name" required minlength="2" placeholder="Your name"></label>
+            <label>Email address<input name="email" [(ngModel)]="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+            <label>Password<input name="password" [(ngModel)]="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></label>
+            <small class="form-hint">Use an uppercase letter, a lowercase letter, and a number. New accounts get the Member role.</small>
+            <button class="auth-submit" type="submit" [disabled]="busy()">{{ busy() ? 'Creating account…' : 'Create account' }} <span>→</span></button>
+          </form>
+        } @else {
+          <form class="auth-form" (ngSubmit)="submit()">
+            <label>Email address<input name="email" [(ngModel)]="email" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+            <label>Password<input name="password" [(ngModel)]="password" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+            <button class="forgot-link" type="button" (click)="startReset()">Forgot password?</button>
+            <button class="auth-submit" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }} <span>→</span></button>
+          </form>
+        }
+      </section>
+
+    </main>
