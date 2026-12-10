@@ -46,6 +46,34 @@ ng serve -o
 
 The PowerShell helper selects the project's user-local Node 24.22.3 and its local Angular CLI. The dev server uses **http://localhost:4200**.
 
+### Run the full application with Docker Compose
+
+Docker Compose is an optional way to run the API, Angular frontend, and a development SQL Server together. The existing Visual Studio, `dotnet run`, and `ng serve` workflow remains available separately.
+
+Prerequisites: Docker Desktop with Linux containers enabled, and a local `TaskFlow.API/appsettings.Development.json` created from the example above. The development settings file contains the demo account passwords used by the development seeder; it is mounted read-only into the API container and is not included in the API image.
+
+From the repository root, make a local Compose environment file and edit its placeholders:
+
+```powershell
+Copy-Item .\.env.example .\.env
+```
+
+Set a strong local SQL password (use a value with uppercase, lowercase, number, and symbol; avoid semicolons) and a random JWT signing key of at least 32 characters. `.env` is ignored by Git. These are development-only credentials.
+
+Start the stack:
+
+```powershell
+docker compose up --build
+```
+
+Open **http://localhost:4200** for TaskFlow and **http://localhost:5027/swagger** for Swagger. The health endpoint is **http://localhost:5027/health**. In SSMS, connect using SQL Server Authentication to **localhost,14330** with login `sa` and the local SQL password from `.env`; open `TaskFlowDB` to inspect the tables. Compose waits for the database health check before starting the API; the Development API then applies the EF migration and seeds demo accounts/projects/tasks from the mounted local settings file.
+
+Stop the containers with `docker compose down`. The named SQL volume is kept, so database data remains for the next start. Do not use `docker compose down -v` unless you intentionally want to remove the Docker database and all its data. This Docker database is separate from the installed `localhost\\SQLEXPRESS` database used by the normal workflow.
+
+For the normal workflow, stop the Compose stack first to free ports 4200 and 5027, then use the Visual Studio / `dotnet run` and `ng serve` steps above. If you want both workflows running simultaneously, assign different host ports using `TASKFLOW_WEB_PORT`, `TASKFLOW_API_PORT`, and `TASKFLOW_SQL_PORT` in `.env`; the normal Angular environment still points to the local API at port 5027, so keep that API port reserved for the normal workflow or update the local environment URL as well.
+
+The Compose SQL Server image is for local development. Production deployment needs a production database configuration, managed secrets/identity, and a controlled migration process; do not use the development seeder or the SQL `sa` account for the deployed API.
+
 ### Register and sign in
 
 Start the API with the `TaskFlow.API` Development profile and the frontend with the commands above. Open **http://localhost:4200**. Registration creates a Member account; passwords must be at least 8 characters and include uppercase, lowercase, and a number. Sign-in returns a 60-minute JWT. The access token is kept in the browser tab's session storage. Task list and detail endpoints require sign-in; only Administrator, Project Manager, and Member roles can create tasks or update task status. Viewer is read-only.

@@ -9,5 +9,4 @@
 *.user
 /.vs/
 /artifacts/
-/docker-compose.yml
 /TaskFlow.API/appsettings.Development.json

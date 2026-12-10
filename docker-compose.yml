@@ -1,0 +1,50 @@
+services:
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${TASKFLOW_SQL_PASSWORD:?Set TASKFLOW_SQL_PASSWORD in .env}
+    ports:
+      - "${TASKFLOW_SQL_PORT:-14330}:1433"
+    volumes:
+      - taskflow-sql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: TaskFlow.API/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__TaskFlow: "Server=database,1433;Database=TaskFlowDB;User Id=sa;Password=${TASKFLOW_SQL_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
+      Jwt__SigningKey: ${TASKFLOW_JWT_SIGNING_KEY:?Set TASKFLOW_JWT_SIGNING_KEY in .env}
+    volumes:
+      - ./TaskFlow.API/appsettings.Development.json:/app/appsettings.Development.json:ro
+    ports:
+      - "${TASKFLOW_API_PORT:-5027}:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "${TASKFLOW_WEB_PORT:-4200}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  taskflow-sql-data:
