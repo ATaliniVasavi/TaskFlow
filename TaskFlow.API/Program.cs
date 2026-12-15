@@ -41,6 +41,7 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddSingleton<IRealtimeUpdatePublisher, SignalRNotificationPublisher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<IPasswordHashService, Pbkdf2PasswordHashService>();
 builder.Services.AddHostedService<RefreshTokenCleanupService>();
 builder.Services.AddDataAccess(builder.Configuration);
@@ -76,3 +77,4 @@ if (app.Environment.IsDevelopment())
 app.Run();
 
 public partial class Program { }
+

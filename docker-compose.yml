@@ -27,6 +27,12 @@ services:
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__TaskFlow: "Server=database,1433;Database=TaskFlowDB;User Id=sa;Password=${TASKFLOW_SQL_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
       Jwt__SigningKey: ${TASKFLOW_JWT_SIGNING_KEY:?Set TASKFLOW_JWT_SIGNING_KEY in .env}
+      Email__Smtp__Host: "${TASKFLOW_EMAIL_SMTP_HOST:-smtp-relay.brevo.com}"
+      Email__Smtp__Port: "${TASKFLOW_EMAIL_SMTP_PORT:-587}"
+      Email__Smtp__Username: "${TASKFLOW_EMAIL_SMTP_USERNAME:-}"
+      Email__Smtp__Password: "${TASKFLOW_EMAIL_SMTP_PASSWORD:-}"
+      Email__Smtp__FromEmail: "${TASKFLOW_EMAIL_FROM_EMAIL:-}"
+      Email__Smtp__FromName: "${TASKFLOW_EMAIL_FROM_NAME:-TaskFlow}"
     volumes:
       - ./TaskFlow.API/appsettings.Development.json:/app/appsettings.Development.json:ro
     ports:
@@ -48,3 +54,4 @@ services:
 
 volumes:
   taskflow-sql-data:
+
