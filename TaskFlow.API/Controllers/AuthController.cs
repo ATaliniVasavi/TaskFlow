@@ -9,7 +9,7 @@ namespace TaskFlow.API.Controllers;
 
 [ApiController]
 [Route("api/v1/auth")]
-public sealed class AuthController(IAuthService authService, IWebHostEnvironment environment, IEmailSender emailSender) : ControllerBase
+public sealed class AuthController(IAuthService authService, IWebHostEnvironment environment) : ControllerBase
 {
     private const string RefreshCookieName = "taskflow.refresh";
 
@@ -54,18 +54,13 @@ public sealed class AuthController(IAuthService authService, IWebHostEnvironment
     [HttpPost("forgot-password")]
     public async Task<GenericResponse<PasswordResetStartResponse>> ForgotPassword(ForgotPasswordRequest request, CancellationToken cancellationToken)
     {
-        if (!environment.IsDevelopment() && !emailSender.IsConfigured)
-            throw new InvalidOperationException("Password reset email delivery is not configured on this server.");
-
         var otp = await authService.RequestPasswordResetOtpAsync(request.Email, cancellationToken);
-        if (otp is not null && emailSender.IsConfigured)
-            await emailSender.SendPasswordResetOtpAsync(request.Email, otp, cancellationToken);
 
         var message = "If an active account matches that email, a reset code has been generated.";
         return new GenericResponse<PasswordResetStartResponse>
         {
             Status = true,
-            Data = new PasswordResetStartResponse(message, environment.IsDevelopment() && !emailSender.IsConfigured ? otp : null),
+            Data = new PasswordResetStartResponse(message, environment.IsDevelopment() ? otp : null),
             Message = message
         };
     }
@@ -126,4 +121,5 @@ public sealed class AuthController(IAuthService authService, IWebHostEnvironment
         Path = "/api/v1/auth"
     };
 }
+
 
